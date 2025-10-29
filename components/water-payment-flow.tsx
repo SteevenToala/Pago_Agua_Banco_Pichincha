@@ -83,7 +83,11 @@ const waterProviders = [
   },
 ]
 
-export function WaterPaymentFlow() {
+interface WaterPaymentFlowProps {
+  onBack?: () => void
+}
+
+export function WaterPaymentFlow({ onBack }: WaterPaymentFlowProps = {}) {
   const [step, setStep] = useState<Step>("select-provider")
   const [provider, setProvider] = useState("")
   const [searchQuery, setSearchQuery] = useState("")
@@ -268,11 +272,21 @@ export function WaterPaymentFlow() {
     <div className="min-h-screen bg-gradient-to-b from-primary/20 to-background pb-safe">
       <header className="bg-primary shadow-sm sticky top-0 z-10">
         <div className="max-w-2xl mx-auto px-3 sm:px-4 py-3 sm:py-4 flex items-center gap-2 sm:gap-3">
-          {step !== "select-provider" && step !== "confirmation" && (
+          {(step !== "select-provider" && step !== "confirmation") && (
             <Button
               variant="ghost"
               size="icon"
               onClick={handleBack}
+              className="text-foreground hover:bg-foreground/10 rounded-full min-w-[44px] min-h-[44px]"
+            >
+              <ArrowLeft className="h-5 w-5 sm:h-6 sm:w-6" />
+            </Button>
+          )}
+          {step === "select-provider" && onBack && (
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={onBack}
               className="text-foreground hover:bg-foreground/10 rounded-full min-w-[44px] min-h-[44px]"
             >
               <ArrowLeft className="h-5 w-5 sm:h-6 sm:w-6" />
@@ -607,10 +621,10 @@ export function WaterPaymentFlow() {
                     Descargar comprobante
                   </Button>
                   <Button
-                    onClick={handleNewPayment}
+                    onClick={onBack ? onBack : handleNewPayment}
                     className="flex-1 bg-primary hover:bg-primary/90 active:bg-primary/80 text-foreground font-semibold shadow-md hover:shadow-lg transition-all min-h-[48px] text-base sm:text-lg"
                   >
-                    Nuevo pago
+                    {onBack ? "Regresar a servicios" : "Nuevo pago"}
                   </Button>
                 </div>
               </div>
