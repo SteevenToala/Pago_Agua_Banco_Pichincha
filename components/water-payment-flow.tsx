@@ -528,18 +528,13 @@ export function WaterPaymentFlow({ onBack }: WaterPaymentFlowProps = {}) {
                     {/* Animación de radar con múltiples ondas */}
                     <div className="relative w-24 h-24">
                       {/* Ondas de radar */}
-                      <div className="absolute inset-0 rounded-full border-2 border-primary/20 animate-ping"></div>
-                      <div className="absolute inset-2 rounded-full border-2 border-primary/40 animate-ping animation-delay-100"></div>
-                      <div className="absolute inset-4 rounded-full border-2 border-primary/60 animate-ping animation-delay-200"></div>
+                      <div className="absolute inset-0 rounded-full border-8 border-primary/70 animate-ping"></div>
+                      <div className="absolute inset-2 rounded-full border-6 border-primary/80 animate-ping animation-delay-100"></div>
+                      <div className="absolute inset-4 rounded-full border-4 border-primary/90 animate-ping animation-delay-200"></div>
                       
                       {/* Centro con ícono */}
                       <div className="absolute inset-6 bg-gradient-to-br from-primary to-primary/80 rounded-full shadow-lg flex items-center justify-center">
                         <Navigation className="h-6 w-6 text-foreground animate-gentle-pulse" />
-                      </div>
-                      
-                      {/* Punto brillante rotativo */}
-                      <div className="absolute top-1 left-1/2 w-1 h-1 bg-primary rounded-full animate-spin transform -translate-x-1/2">
-                        <div className="w-1 h-8 bg-gradient-to-b from-primary to-transparent"></div>
                       </div>
                     </div>
                     
