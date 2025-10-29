@@ -327,34 +327,13 @@ export function WaterPaymentFlow({ onBack }: WaterPaymentFlowProps = {}) {
                       className="border border-border bg-card text-foreground h-11 sm:h-12 text-sm sm:text-base pl-9 sm:pl-10"
                     />
                   </div>
-                  <Button
-                    onClick={getCurrentLocation}
-                    disabled={locationLoading}
-                    variant="outline"
-                    size="icon"
-                    className="h-11 sm:h-12 w-11 sm:w-12 border-border hover:bg-secondary/80"
-                    title="Detectar mi ubicación"
-                  >
-                    {locationLoading ? (
-                      <Loader2 className="h-4 w-4 sm:h-5 sm:w-5 animate-spin" />
-                    ) : (
-                      <Navigation className="h-4 w-4 sm:h-5 sm:w-5" />
-                    )}
-                  </Button>
+                  
                 </div>
                 {locationError && !showAnimation && (
                   <Alert className="border-destructive/50 bg-destructive/10">
                     <AlertCircle className="h-4 w-4 text-destructive" />
                     <AlertDescription className="text-destructive text-xs sm:text-sm">
                       {locationError}
-                    </AlertDescription>
-                  </Alert>
-                )}
-                {isLocationAvailable && !showAnimation && (
-                  <Alert className="border-emerald-200 bg-emerald-50 dark:border-emerald-800 dark:bg-emerald-950">
-                    <MapPin className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-                    <AlertDescription className="text-emerald-700 dark:text-emerald-300 text-xs sm:text-sm">
-                      📍 Ubicación detectada - Proveedores ordenados por proximidad
                     </AlertDescription>
                   </Alert>
                 )}
@@ -366,18 +345,18 @@ export function WaterPaymentFlow({ onBack }: WaterPaymentFlowProps = {}) {
                     {/* Animación de radar con múltiples ondas */}
                     <div className="relative w-24 h-24">
                       {/* Ondas de radar */}
-                      <div className="absolute inset-0 rounded-full border-2 border-emerald-400/20 animate-ping"></div>
-                      <div className="absolute inset-2 rounded-full border-2 border-emerald-400/40 animate-ping animation-delay-100"></div>
-                      <div className="absolute inset-4 rounded-full border-2 border-emerald-400/60 animate-ping animation-delay-200"></div>
+                      <div className="absolute inset-0 rounded-full border-2 border-primary/20 animate-ping"></div>
+                      <div className="absolute inset-2 rounded-full border-2 border-primary/40 animate-ping animation-delay-100"></div>
+                      <div className="absolute inset-4 rounded-full border-2 border-primary/60 animate-ping animation-delay-200"></div>
                       
                       {/* Centro con ícono */}
-                      <div className="absolute inset-6 bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-full shadow-lg flex items-center justify-center">
-                        <Navigation className="h-6 w-6 text-white animate-gentle-pulse" />
+                      <div className="absolute inset-6 bg-gradient-to-br from-primary to-primary/80 rounded-full shadow-lg flex items-center justify-center">
+                        <Navigation className="h-6 w-6 text-foreground animate-gentle-pulse" />
                       </div>
                       
                       {/* Punto brillante rotativo */}
-                      <div className="absolute top-1 left-1/2 w-1 h-1 bg-emerald-400 rounded-full animate-spin transform -translate-x-1/2">
-                        <div className="w-1 h-8 bg-gradient-to-b from-emerald-400 to-transparent"></div>
+                      <div className="absolute top-1 left-1/2 w-1 h-1 bg-primary rounded-full animate-spin transform -translate-x-1/2">
+                        <div className="w-1 h-8 bg-gradient-to-b from-primary to-transparent"></div>
                       </div>
                     </div>
                     
@@ -390,9 +369,9 @@ export function WaterPaymentFlow({ onBack }: WaterPaymentFlowProps = {}) {
                         {/* Puntos de carga animados en línea */}
                       </div>
                       <div className="flex justify-center space-x-1">
-                          <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-bounce"></div>
-                          <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-bounce animation-delay-100"></div>
-                          <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-bounce animation-delay-200"></div>
+                          <div className="w-1.5 h-1.5 bg-primary rounded-full animate-bounce"></div>
+                          <div className="w-1.5 h-1.5 bg-primary rounded-full animate-bounce animation-delay-100"></div>
+                          <div className="w-1.5 h-1.5 bg-primary rounded-full animate-bounce animation-delay-200"></div>
                         </div>
                       <p className="text-sm text-muted-foreground max-w-sm mx-auto leading-relaxed transition-opacity duration-500">
                         {animationStep === 0 && "Accediendo a tu ubicación actual"}
@@ -404,7 +383,7 @@ export function WaterPaymentFlow({ onBack }: WaterPaymentFlowProps = {}) {
                     {/* Barra de progreso animada */}
                     <div className="w-48 h-2 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
                       <div 
-                        className="h-full bg-gradient-to-r from-emerald-400 to-emerald-500 rounded-full transition-all duration-300 ease-out"
+                        className="h-full bg-gradient-to-r from-primary to-primary/80 rounded-full transition-all duration-300 ease-out"
                         style={{
                           width: `${((animationStep + 1) * 33.33)}%`,
                           minWidth: '10%'
@@ -441,7 +420,7 @@ export function WaterPaymentFlow({ onBack }: WaterPaymentFlowProps = {}) {
                             </div>
                           )}
                           {isLocationAvailable && index === 0 && (
-                            <span className="text-xs bg-emerald-100 text-emerald-700 dark:bg-emerald-900 dark:text-emerald-300 px-2 py-0.5 rounded-full font-medium">
+                            <span className="text-xs bg-primary text-foreground px-2 py-0.5 rounded-full font-medium shadow-sm">
                               Más cercano
                             </span>
                           )}
