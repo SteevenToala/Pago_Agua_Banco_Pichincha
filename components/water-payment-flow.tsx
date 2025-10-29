@@ -93,6 +93,7 @@ export function WaterPaymentFlow({ onBack }: WaterPaymentFlowProps = {}) {
   const [searchQuery, setSearchQuery] = useState("")
   const [accountNumber, setAccountNumber] = useState("")
   const [amount, setAmount] = useState("45.80")
+  const [selectedAccount, setSelectedAccount] = useState("checking")
   const [loading, setLoading] = useState(false)
 
   const { 
@@ -461,13 +462,13 @@ export function WaterPaymentFlow({ onBack }: WaterPaymentFlowProps = {}) {
             <CardContent className="space-y-4 sm:space-y-6 px-4 sm:px-6 pb-6">
               <div className="space-y-2 sm:space-y-3">
                 <Label htmlFor="account" className="text-foreground font-medium text-sm sm:text-base">
-                  Número de cuenta o medidor
+                  Contrapartida
                 </Label>
                 <Input
                   id="account"
                   type="tel"
                   inputMode="numeric"
-                  placeholder="Ej: 123456789"
+                  placeholder="Ej: 123"
                   value={accountNumber}
                   onChange={(e) => setAccountNumber(e.target.value)}
                   className="border border-border bg-card text-foreground h-11 sm:h-12 text-sm sm:text-base"
@@ -510,7 +511,7 @@ export function WaterPaymentFlow({ onBack }: WaterPaymentFlowProps = {}) {
                   </span>
                 </div>
                 <div className="flex justify-between py-3 sm:py-4 border-b border-border">
-                  <span className="text-muted-foreground text-sm sm:text-base">Número de cuenta</span>
+                  <span className="text-muted-foreground text-sm sm:text-base">Contrapartida</span>
                   <span className="font-medium text-foreground text-sm sm:text-base">{accountNumber}</span>
                 </div>
                 <div className="flex justify-between py-3 sm:py-4 border-b border-border">
@@ -523,26 +524,83 @@ export function WaterPaymentFlow({ onBack }: WaterPaymentFlowProps = {}) {
                 </div>
               </div>
 
-              <div className="space-y-2 sm:space-y-3">
-                <Label htmlFor="payment-account" className="text-foreground font-medium text-sm sm:text-base">
-                  Cuenta de débito
+              <div className="space-y-3 sm:space-y-4">
+                <Label className="text-foreground font-medium text-sm sm:text-base">
+                  Selecciona tu cuenta de débito
                 </Label>
-                <Select defaultValue="savings">
-                  <SelectTrigger
-                    id="payment-account"
-                    className="border border-border bg-card h-11 sm:h-12 text-sm sm:text-base"
+                <div className="space-y-3">
+                  <div 
+                    className={`w-full p-4 rounded-xl border-2 transition-all duration-200 cursor-pointer hover:shadow-md ${
+                      selectedAccount === "savings" 
+                        ? "border-primary bg-primary/10 shadow-sm ring-2 ring-primary/20" 
+                        : "border-border bg-background hover:border-primary/50 hover:bg-primary/5"
+                    }`}
+                    onClick={() => setSelectedAccount("savings")}
                   >
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="savings" className="text-sm sm:text-base">
-                      Ahorros **** 4521 - $1,250.00
-                    </SelectItem>
-                    <SelectItem value="checking" className="text-sm sm:text-base">
-                      Corriente **** 7832 - $3,480.50
-                    </SelectItem>
-                  </SelectContent>
-                </Select>
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center space-x-4">
+                        <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
+                          selectedAccount === "savings" 
+                            ? "border-primary bg-primary" 
+                            : "border-gray-300"
+                        }`}>
+                          {selectedAccount === "savings" && (
+                            <div className="w-2.5 h-2.5 bg-white rounded-full"></div>
+                          )}
+                        </div>
+                        <div className="flex items-center space-x-3">
+                          <div className="w-10 h-7 bg-gradient-to-r from-blue-600 to-blue-800 rounded-md flex items-center justify-center">
+                            <span className="text-white text-xs font-bold">BP</span>
+                          </div>
+                          <div>
+                            <p className="font-semibold text-foreground text-base sm:text-lg">Cuenta de Ahorros</p>
+                            <p className="text-muted-foreground text-sm sm:text-base">**** **** **** 4521</p>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <p className="font-bold text-xl sm:text-2xl text-foreground">$1,250.00</p>
+                        <p className="text-xs sm:text-sm text-green-600 font-medium">Disponible</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div 
+                    className={`w-full p-4 rounded-xl border-2 transition-all duration-200 cursor-pointer hover:shadow-md ${
+                      selectedAccount === "checking" 
+                        ? "border-primary bg-primary/10 shadow-sm ring-2 ring-primary/20" 
+                        : "border-border bg-background hover:border-primary/50 hover:bg-primary/5"
+                    }`}
+                    onClick={() => setSelectedAccount("checking")}
+                  >
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center space-x-4">
+                        <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
+                          selectedAccount === "checking" 
+                            ? "border-primary bg-primary" 
+                            : "border-gray-300"
+                        }`}>
+                          {selectedAccount === "checking" && (
+                            <div className="w-2.5 h-2.5 bg-white rounded-full"></div>
+                          )}
+                        </div>
+                        <div className="flex items-center space-x-3">
+                          <div className="w-10 h-7 bg-gradient-to-r from-blue-600 to-blue-800 rounded-md flex items-center justify-center">
+                            <span className="text-white text-xs font-bold">BP</span>
+                          </div>
+                          <div>
+                            <p className="font-semibold text-foreground text-base sm:text-lg">Cuenta Corriente</p>
+                            <p className="text-muted-foreground text-sm sm:text-base">**** **** **** 7832</p>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <p className="font-bold text-xl sm:text-2xl text-foreground">$3,480.50</p>
+                        <p className="text-xs sm:text-sm text-green-600 font-medium">Disponible</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </div>
 
               <Button
@@ -597,13 +655,13 @@ export function WaterPaymentFlow({ onBack }: WaterPaymentFlowProps = {}) {
                     variant="outline"
                     className="flex-1 border border-border text-foreground hover:bg-secondary bg-transparent active:bg-secondary/80 min-h-[48px] text-base sm:text-lg"
                   >
-                    Descargar comprobante
+                    Compartir comprobante
                   </Button>
                   <Button
                     onClick={onBack ? onBack : handleNewPayment}
                     className="flex-1 bg-primary hover:bg-primary/90 active:bg-primary/80 text-foreground font-semibold shadow-md hover:shadow-lg transition-all min-h-[48px] text-base sm:text-lg"
                   >
-                    {onBack ? "Regresar a servicios" : "Nuevo pago"}
+                    {onBack ? "Finalizar" : "Nuevo pago"}
                   </Button>
                 </div>
               </div>
