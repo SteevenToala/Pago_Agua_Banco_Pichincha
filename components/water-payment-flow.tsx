@@ -96,6 +96,17 @@ export function WaterPaymentFlow({ onBack }: WaterPaymentFlowProps = {}) {
   const [selectedAccount, setSelectedAccount] = useState("checking")
   const [loading, setLoading] = useState(false)
 
+  // Account balances
+  const accountBalances = {
+    savings: 1250.00,
+    checking: 3480.50
+  }
+
+  // Get current account balance and remaining after payment
+  const getCurrentAccountBalance = () => accountBalances[selectedAccount as keyof typeof accountBalances]
+  const getRemainingBalance = () => getCurrentAccountBalance() - parseFloat(amount)
+  const hasInsufficientFunds = () => getRemainingBalance() < 0
+
   const { 
     latitude, 
     longitude, 
@@ -730,8 +741,15 @@ export function WaterPaymentFlow({ onBack }: WaterPaymentFlowProps = {}) {
                         </div>
                       </div>
                       <div className="text-right">
-                        <p className="font-bold text-xl sm:text-2xl text-foreground">$1,250.00</p>
+                        <p className="font-bold text-xl sm:text-2xl text-foreground">${accountBalances.savings.toFixed(2)}</p>
                         <p className="text-xs sm:text-sm text-green-600 font-medium">Disponible</p>
+                        {selectedAccount === "savings" && (
+                          <p className="text-xs sm:text-sm text-muted-foreground mt-1">
+                            Quedará: <span className={`font-medium ${hasInsufficientFunds() ? 'text-red-600' : 'text-blue-600'}`}>
+                              ${getRemainingBalance().toFixed(2)}
+                            </span>
+                          </p>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -766,20 +784,36 @@ export function WaterPaymentFlow({ onBack }: WaterPaymentFlowProps = {}) {
                         </div>
                       </div>
                       <div className="text-right">
-                        <p className="font-bold text-xl sm:text-2xl text-foreground">$3,480.50</p>
+                        <p className="font-bold text-xl sm:text-2xl text-foreground">${accountBalances.checking.toFixed(2)}</p>
                         <p className="text-xs sm:text-sm text-green-600 font-medium">Disponible</p>
+                        {selectedAccount === "checking" && (
+                          <p className="text-xs sm:text-sm text-muted-foreground mt-1">
+                            Quedará: <span className={`font-medium ${hasInsufficientFunds() ? 'text-red-600' : 'text-blue-600'}`}>
+                              ${getRemainingBalance().toFixed(2)}
+                            </span>
+                          </p>
+                        )}
                       </div>
                     </div>
                   </div>
                 </div>
               </div>
 
+              {hasInsufficientFunds() && (
+                <Alert className="border-destructive/50 bg-destructive/10">
+                  <AlertCircle className="h-4 w-4 text-destructive" />
+                  <AlertDescription className="text-destructive text-xs sm:text-sm">
+                    Saldo insuficiente en la cuenta seleccionada. El saldo disponible es ${getCurrentAccountBalance().toFixed(2)} y necesitas ${amount}.
+                  </AlertDescription>
+                </Alert>
+              )}
+
               <Button
                 onClick={handleContinue}
-                disabled={loading}
-                className="w-full bg-primary hover:bg-primary/90 active:bg-primary/80 text-foreground font-semibold shadow-md hover:shadow-lg transition-all min-h-[48px] text-base sm:text-lg"
+                disabled={loading || hasInsufficientFunds()}
+                className="w-full bg-primary hover:bg-primary/90 active:bg-primary/80 text-foreground font-semibold shadow-md hover:shadow-lg transition-all min-h-[48px] text-base sm:text-lg disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                {loading ? "Procesando..." : "Confirmar pago"}
+                {loading ? "Procesando..." : hasInsufficientFunds() ? "Saldo insuficiente" : "Confirmar pago"}
               </Button>
             </CardContent>
           </Card>
