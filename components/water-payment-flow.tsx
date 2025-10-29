@@ -267,6 +267,177 @@ export function WaterPaymentFlow({ onBack }: WaterPaymentFlowProps = {}) {
     console.log('🔄 Reset completo - Nuevo pago')
   }
 
+  const handleShareReceipt = async () => {
+    const receiptNumber = `#BP-${Date.now().toString().slice(-8)}`
+
+    try {
+      // Generate receipt image
+      const imageBlob = await generateReceiptImage()
+      if (!imageBlob) {
+        alert('Error generando la imagen del comprobante')
+        return
+      }
+
+      const file = new File([imageBlob], `comprobante-${receiptNumber.replace('#BP-', '')}.png`, {
+        type: 'image/png'
+      })
+
+      // Debug information
+      console.log('🔍 Web Share Debug:', {
+        hasNavigator: typeof navigator !== 'undefined',
+        hasShare: 'share' in navigator,
+        isSecureContext: window.isSecureContext,
+        hasCanShare: 'canShare' in navigator,
+        currentURL: window.location.href,
+        userAgent: navigator.userAgent
+      })
+
+      // Check if Web Share API is available
+      if (typeof navigator === 'undefined' || !('share' in navigator)) {
+        alert('❌ Tu navegador no soporta la función de compartir. Usa Chrome en Android.')
+        return
+      }
+
+      // Check secure context
+      if (!window.isSecureContext) {
+        alert('⚠️ Necesitas acceder vía HTTPS o localhost para compartir imágenes.\n\nConecta tu teléfono por USB y usa:\nadb reverse tcp:3000 tcp:3000\nLuego abre: http://localhost:3000')
+        return
+      }
+
+      // Check if can share files
+      if (!navigator.canShare || !navigator.canShare({ files: [file] })) {
+        alert('❌ Tu navegador no puede compartir archivos de imagen.')
+        return
+      }
+
+      // Try to share
+      await navigator.share({
+        title: 'Comprobante de Pago - Banco Pichincha',
+        text: 'Comprobante de pago de agua',
+        files: [file]
+      })
+
+      console.log('✅ Imagen compartida exitosamente')
+
+    } catch (error) {
+      console.error('Error al compartir imagen:', error)
+      if (error instanceof Error && error.name === 'AbortError') {
+        // User cancelled the share dialog - this is normal, don't show error
+        console.log('Usuario canceló el compartir')
+      } else {
+        alert('❌ Error al compartir la imagen. Revisa la consola para más detalles.')
+      }
+    }
+  }
+
+
+
+  const generateReceiptImage = async () => {
+    const canvas = document.createElement('canvas')
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return null
+
+    // Configurar dimensiones del canvas
+    canvas.width = 400
+    canvas.height = 600
+
+    // Fondo blanco
+    ctx.fillStyle = '#ffffff'
+    ctx.fillRect(0, 0, canvas.width, canvas.height)
+
+    // Configurar fuentes y colores
+    ctx.textAlign = 'center'
+    
+    // Header - Logo y título
+    ctx.fillStyle = '#1f2937'
+    ctx.font = 'bold 24px Arial, sans-serif'
+    ctx.fillText('Banco Pichincha', 200, 40)
+    
+    ctx.font = '16px Arial, sans-serif'
+    ctx.fillStyle = '#6b7280'
+    ctx.fillText('Banca Digital', 200, 65)
+
+    // Título del comprobante
+    ctx.fillStyle = '#059669'
+    ctx.font = 'bold 20px Arial, sans-serif'
+    ctx.fillText('✅ PAGO EXITOSO', 200, 110)
+
+    // Línea decorativa
+    ctx.strokeStyle = '#e5e7eb'
+    ctx.lineWidth = 1
+    ctx.beginPath()
+    ctx.moveTo(50, 130)
+    ctx.lineTo(350, 130)
+    ctx.stroke()
+
+    // Información del comprobante
+    const receiptNumber = `#BP-${Date.now().toString().slice(-8)}`
+    const receiptData = [
+      { label: 'Comprobante:', value: receiptNumber },
+      { label: 'Servicio:', value: 'Pago de Agua' },
+      { label: 'Proveedor:', value: selectedProvider?.name?.split(' - ')[0] || 'N/A' },
+      { label: 'Contrapartida:', value: accountNumber },
+      { label: 'Fecha:', value: new Date().toLocaleDateString("es-EC", {
+        day: "2-digit",
+        month: "long", 
+        year: "numeric",
+      }) },
+      { label: 'Monto:', value: `$${amount}` }
+    ]
+
+    let yPos = 170
+    ctx.textAlign = 'left'
+    ctx.font = '14px Arial, sans-serif'
+
+    receiptData.forEach((item) => {
+      // Label
+      ctx.fillStyle = '#6b7280'
+      ctx.fillText(item.label, 50, yPos)
+      
+      // Value
+      ctx.fillStyle = '#1f2937'
+      ctx.font = item.label === 'Monto:' ? 'bold 16px Arial, sans-serif' : '14px Arial, sans-serif'
+      const valueWidth = ctx.measureText(item.value).width
+      ctx.fillText(item.value, 350 - valueWidth, yPos)
+      
+      ctx.font = '14px Arial, sans-serif'
+      yPos += 35
+    })
+
+    // Monto destacado
+    yPos += 20
+    ctx.fillStyle = '#fef3c7'
+    ctx.fillRect(30, yPos - 25, 340, 50)
+    ctx.strokeStyle = '#f59e0b'
+    ctx.lineWidth = 2
+    ctx.strokeRect(30, yPos - 25, 340, 50)
+
+    ctx.fillStyle = '#92400e'
+    ctx.font = 'bold 18px Arial, sans-serif'
+    ctx.textAlign = 'center'
+    ctx.fillText(`TOTAL PAGADO: $${amount}`, 200, yPos + 5)
+
+    // Footer
+    yPos += 80
+    ctx.fillStyle = '#6b7280'
+    ctx.font = '12px Arial, sans-serif'
+    ctx.textAlign = 'center'
+    ctx.fillText('Transacción procesada correctamente', 200, yPos)
+    ctx.fillText('Banco Pichincha - Banca Digital', 200, yPos + 20)
+    
+    yPos += 50
+    ctx.fillStyle = '#d1d5db'
+    ctx.font = '10px Arial, sans-serif'
+    ctx.fillText(`Generado el ${new Date().toLocaleString('es-EC')}`, 200, yPos)
+
+    // Convertir canvas a blob
+    return new Promise<Blob>((resolve) => {
+      canvas.toBlob((blob) => {
+        resolve(blob!)
+      }, 'image/png', 0.9)
+    })
+  }
+
   const selectedProvider = waterProviders.find((p) => p.id === provider)
 
   return (
@@ -653,6 +824,7 @@ export function WaterPaymentFlow({ onBack }: WaterPaymentFlowProps = {}) {
                 <div className="flex flex-col sm:flex-row gap-3 pt-2 sm:pt-4">
                   <Button
                     variant="outline"
+                    onClick={handleShareReceipt}
                     className="flex-1 border border-border text-foreground hover:bg-secondary bg-transparent active:bg-secondary/80 min-h-[48px] text-base sm:text-lg"
                   >
                     Compartir comprobante
@@ -669,6 +841,8 @@ export function WaterPaymentFlow({ onBack }: WaterPaymentFlowProps = {}) {
           </Card>
         )}
       </div>
+
     </div>
   )
 }
+
